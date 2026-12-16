@@ -33,6 +33,29 @@ jobs:
           test -s _site/index.html
           test -s _site/theme-gallery.html
           test "$(find _site/assets/theme-candidates/miyazaki-winter-v1/attempt_02/winter/frames -type f -name 'frame_*.png' | wc -l)" -eq 9
+          test "$(find _site/assets/theme-candidates/miyazaki-winter-v1/attempt_02/landscapes -type f -name '*.png' | wc -l)" -eq 13
+          test "$(find _site/theme-gallery-assets -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 9
+          python3 - <<'PY'
+          from pathlib import Path
+          page = Path('_site/index.html')
+          html = page.read_text(encoding='utf-8')
+          replacements = {
+              "fade.addColorStop(0,0);fade.addColorStop(1,1);": "fade.addColorStop(0,'rgba(255,255,255,0)');fade.addColorStop(1,'rgba(255,255,255,1)');",
+              "let selected=0,running=true,lastStep=0": "let selected=0,running=false,lastStep=0",
+              '<button id="play" class="btn primary">Ⅱ Пауза</button>': '<button id="play" class="btn primary">▶ Запустить анимацию</button>',
+              "function setDrive(mode){cruise=mode==='cruise';if(mode==='start'){accel=.48}": "function setDrive(mode){cruise=mode==='cruise';if(mode==='start'){accel=.48;running=true;ui.play.textContent='Ⅱ Пауза'}"
+          }
+          for old, new in replacements.items():
+              count = html.count(old)
+              if count != 1:
+                  raise SystemExit(f'Expected exactly one occurrence of {old!r}, found {count}')
+              html = html.replace(old, new, 1)
+          if "fade.addColorStop(0,0)" in html or "running=true,lastStep=0" in html:
+              raise SystemExit('Preview patch verification failed')
+          page.write_text(html, encoding='utf-8')
+          PY
+          grep -q "rgba(255,255,255,0)" _site/index.html
+          grep -q "Запустить анимацию" _site/index.html
           touch _site/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
