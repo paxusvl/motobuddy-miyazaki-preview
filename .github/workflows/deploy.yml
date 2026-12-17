@@ -6,6 +6,8 @@ on:
       - '.github/workflows/deploy.yml'
       - 'miyazaki-pages-site.zip'
       - 'previews/**'
+      - 'assets/theme-candidates/miyazaki-winter-v1/attempt_02/intro/**'
+      - 'assets/theme-candidates/miyazaki-winter-v1/attempt_02/outro/**'
   workflow_dispatch:
 permissions:
   contents: read
@@ -35,6 +37,8 @@ jobs:
           test -s _site/theme-gallery.html
           mkdir -p _site/previews
           cp -a previews/. _site/previews/
+          mkdir -p _site/assets
+          cp -a assets/. _site/assets/
           cp previews/theme-gallery.html _site/theme-gallery.html
           test -s _site/theme-gallery.html
           grep -q 'Static demo' _site/theme-gallery.html
@@ -49,6 +53,10 @@ jobs:
           grep -q 'Good morning' _site/previews/startup-sequence/index.html
           grep -q 'Play welcome' _site/previews/startup-sequence/index.html
           grep -q 'Play farewell' _site/previews/startup-sequence/index.html
+          grep -q 'intro/welcome.png' _site/previews/startup-sequence/index.html
+          grep -q 'outro/farewell.png' _site/previews/startup-sequence/index.html
+          test -s _site/assets/theme-candidates/miyazaki-winter-v1/attempt_02/intro/welcome.png
+          test -s _site/assets/theme-candidates/miyazaki-winter-v1/attempt_02/outro/farewell.png
           grep -q 'power reserve' _site/previews/startup-sequence/index.html
           test "$(find _site/assets/theme-candidates/miyazaki-winter-v1/attempt_02/winter/frames -type f -name 'frame_*.png' | wc -l)" -eq 9
           test "$(find _site/assets/theme-candidates/miyazaki-winter-v1/attempt_02/landscapes -type f -name '*.png' | wc -l)" -eq 13

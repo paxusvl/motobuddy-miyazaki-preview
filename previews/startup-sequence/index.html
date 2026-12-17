@@ -22,12 +22,15 @@
     @media(max-width:850px){.shell{padding:22px 16px 34px}.layout{grid-template-columns:1fr}.preview{grid-template-rows:auto auto auto}.circle-wrap{min-height:0;padding:4px 0}.device{width:min(100%,520px,calc(100vw - 52px))}.controls{gap:17px}}
     @media(max-width:420px){.preview{padding:14px}.controls{padding:18px}.preview-head span{font-size:10px}.form-row{grid-template-columns:1fr}.variants{grid-template-columns:1fr 1fr}.variant{padding:8px;font-size:12px}}
   </style>
+  <style>
+    .device{--card:0}.card-backdrop{position:absolute;inset:0;background:#101719;opacity:var(--card);z-index:2}.theme-card{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:var(--card);z-index:3;filter:drop-shadow(0 3px 12px #0008)}
+  </style>
 </head>
 <body>
 <main class="shell">
   <div class="top"><div class="eyebrow">MotoBuddy · Welcome sequence</div><a class="nav" href="../../theme-gallery.html">← Theme gallery</a></div>
   <h1>A personal hello, built into the ride</h1>
-  <p class="lede">Two ways to bring the Miyazaki Winter screen to life, greet you by name, and ease back to black when the ride ends.</p>
+  <p class="lede">Two ways to reveal the theme's own welcome artwork, greet you by name, and close with its matching farewell illustration.</p>
   <div class="layout">
     <section class="preview" aria-label="Circular display animation preview">
       <div class="preview-head"><strong id="variantTitle">Warm arrival</strong><span>480 × 480 · circular display</span></div>
@@ -36,6 +39,7 @@
         <div class="veil" aria-hidden="true"></div><div class="snow" aria-hidden="true"></div><div class="ignition" aria-hidden="true"></div>
         <div class="headlight" aria-hidden="true"></div>
         <img class="bike" id="bike" src="../../assets/theme-candidates/miyazaki-winter-v1/attempt_02/winter/frames/frame_01.png" alt="" aria-hidden="true">
+        <div class="card-backdrop" aria-hidden="true"></div><img class="theme-card" id="themeCard" src="../../assets/theme-candidates/miyazaki-winter-v1/attempt_02/intro/welcome.png" alt="" aria-hidden="true">
         <div class="greeting" aria-live="polite"><span class="small" id="greetOverline">Miyazaki Winter</span><strong id="greetText">Good evening, Paxus.</strong></div>
         <div class="hud-top"><div><div class="clock" id="clock">18:42</div><div class="weather">Snow · −2°C · DEMO</div></div><div class="speed">72<small>KM/H · DEMO</small></div></div>
         <div class="dash" aria-hidden="true"></div><div class="label">MOTO BUDDY · WINTER RIDE</div>
@@ -43,7 +47,7 @@
       <div class="concept-tag"><span id="phaseText" aria-live="polite">Settled display · sample telemetry</span><span id="frameText">FRAME 01 / 09</span></div>
     </section>
     <section class="controls" aria-label="Animation choices">
-      <div><h2>Choose an animation</h2><p>Both versions use the current theme artwork and transition into or out of its matching display.</p></div>
+      <div><h2>Choose an animation</h2><p>Both versions use the theme's own welcome and farewell illustrations, then transition to or from the animated riding screen.</p></div>
       <div><span class="field-label">Animation style</span><div class="variants" role="group" aria-label="Animation style">
         <button class="variant" type="button" data-variant="warm" aria-pressed="true">Warm arrival<small>Landscape, rider, then HUD</small></button>
         <button class="variant" type="button" data-variant="ignition" aria-pressed="false">Ignition halo<small>Light ring and headlamp glow</small></button>
@@ -62,6 +66,7 @@
 (() => {
   const root = document.getElementById('device');
   const bike = document.getElementById('bike');
+  const themeCard = document.getElementById('themeCard');
   const clock = document.getElementById('clock');
   const nameInput = document.getElementById('name');
   const daypart = document.getElementById('daypart');
@@ -79,28 +84,28 @@
     night:{hello:'Good night, {name}.', bye:'Ride safely tonight, {name}.'}
   };
   const frameBase='../../assets/theme-candidates/miyazaki-winter-v1/attempt_02/winter/frames/frame_';
-  let style='warm', raf=0, started=0, duration=5000, direction='idle', frameIndex=0;
+  let style='warm', raf=0, started=0, duration=5000, direction='idle', frameIndex=0, screenOn=true;
   const clamp=x=>Math.max(0,Math.min(1,x));
   const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
   function localClock(){clock.textContent=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date())}
   function period(){if(daypart.value!=='auto')return daypart.value;const h=new Date().getHours();return h<12?'morning':h<17?'afternoon':h<22?'evening':'night'}
   function phrase(kind){const safeName=nameInput.value.trim()||'rider';return messages[period()][kind].replace('{name}',safeName)}
-  function settled(kind='hello'){const on=kind==='hello';direction='idle';root.style.setProperty('--scene',on?'1':'0');root.style.setProperty('--bike',on?'1':'0');root.style.setProperty('--hello','0');root.style.setProperty('--hud',on?'1':'0');root.style.setProperty('--ring','0');root.style.setProperty('--ring-scale','1');root.style.setProperty('--reveal-size','80%');root.style.setProperty('--snow',on?'.35':'0');root.style.setProperty('--hello-y','0px');root.style.setProperty('--halo','0');root.style.setProperty('--bike-x','0px');root.style.setProperty('--bike-y','0px');root.style.setProperty('--bike-scale','1');greetText.textContent=phrase(kind);overline.textContent=on?'Miyazaki Winter':'Until next ride';phaseText.textContent=on?'Settled display · sample telemetry':'Standby · display off';status.textContent=on?'Ready · The display is settled. Start either transition to preview it.':'Farewell finished · The screen is in standby.';bike.src=frameBase+'01.png';frameIndex=0;frameText.textContent='FRAME 01 / 09'}
+  function settled(kind='hello'){const on=kind==='hello';screenOn=on;direction='idle';root.style.setProperty('--scene',on?'1':'0');root.style.setProperty('--bike',on?'1':'0');root.style.setProperty('--hello','0');root.style.setProperty('--hud',on?'1':'0');root.style.setProperty('--ring','0');root.style.setProperty('--ring-scale','1');root.style.setProperty('--reveal-size','80%');root.style.setProperty('--snow',on?'.35':'0');root.style.setProperty('--hello-y','0px');root.style.setProperty('--halo','0');root.style.setProperty('--bike-x','0px');root.style.setProperty('--bike-y','0px');root.style.setProperty('--bike-scale','1');root.style.setProperty('--card','0');greetText.textContent=phrase(kind);overline.textContent=on?'Miyazaki Winter':'Until next ride';phaseText.textContent=on?'Settled display · sample telemetry':'Standby · display off';status.textContent=on?'Ready · The display is settled. Start either transition to preview it.':'Farewell finished · The screen is in standby.';bike.src=frameBase+'01.png';frameIndex=0;frameText.textContent='FRAME 01 / 09'}
   function selectStyle(value){style=value;variants.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.variant===style)));title.textContent=style==='warm'?'Warm arrival':'Ignition halo';if(direction==='idle')settled()}
-  function start(mode){cancelAnimationFrame(raf);direction=mode;started=performance.now();greetText.textContent=phrase(mode==='welcome'?'hello':'bye');overline.textContent=mode==='welcome'?'Miyazaki Winter':'Until next ride';status.textContent=mode==='welcome'?'Welcome sequence playing':'Farewell sequence playing';raf=requestAnimationFrame(tick)}
-  function tick(now){const p=clamp((now-started)/duration);let scene,bikeOpacity,hello,hud,ring,halo,x,y,scale;
+  function start(mode){cancelAnimationFrame(raf);if(mode==='farewell'&&!screenOn){root.style.setProperty('--scene','1');root.style.setProperty('--bike','1');root.style.setProperty('--hud','1');root.style.setProperty('--snow','.35')}if(mode==='welcome'){for(const [key,value] of Object.entries({scene:0,bike:0,hello:0,hud:0,ring:0,halo:0,card:0,snow:0}))root.style.setProperty('--'+key,String(value))}themeCard.src=mode==='welcome'?'../../assets/theme-candidates/miyazaki-winter-v1/attempt_02/intro/welcome.png':'../../assets/theme-candidates/miyazaki-winter-v1/attempt_02/outro/farewell.png';direction=mode;started=performance.now();greetText.textContent=phrase(mode==='welcome'?'hello':'bye');overline.textContent=mode==='welcome'?'Miyazaki Winter':'Until next ride';status.textContent=mode==='welcome'?'Welcome sequence playing':'Farewell sequence playing';raf=requestAnimationFrame(tick)}
+  function tick(now){const p=clamp((now-started)/duration);let scene,bikeOpacity,hello,hud,ring,halo,card,x,y,scale;
     if(style==='warm'){
-      if(direction==='welcome'){scene=ease(p/.16);bikeOpacity=ease((p-.11)/.34);hello=ease((p-.15)/.16)*(1-ease((p-.64)/.16));hud=ease((p-.59)/.27);ring=0;halo=.12*scene;x=(1-bikeOpacity)*-26;y=(1-bikeOpacity)*7;scale=.97+.03*bikeOpacity}
-      else {hud=1-ease(p/.22);hello=ease((p-.10)/.12)*(1-ease((p-.76)/.19));bikeOpacity=1-ease((p-.30)/.28);scene=1-ease((p-.58)/.30);ring=0;halo=.12*scene;x=ease((p-.30)/.28)*32;y=0;scale=1-.03*ease((p-.30)/.28)}
+      if(direction==='welcome'){card=ease(p/.16)*(1-ease((p-.39)/.18));hello=ease((p-.07)/.12)*(1-ease((p-.48)/.12));scene=ease((p-.43)/.20);bikeOpacity=ease((p-.50)/.25);hud=ease((p-.68)/.22);ring=0;halo=.12*scene;x=(1-bikeOpacity)*-26;y=(1-bikeOpacity)*7;scale=.97+.03*bikeOpacity}
+      else {card=ease(p/.20)*(1-ease((p-.75)/.22));hud=1-ease(p/.18);hello=ease((p-.14)/.12)*(1-ease((p-.79)/.15));bikeOpacity=1-ease((p-.18)/.27);scene=1-ease((p-.25)/.29);ring=0;halo=.12*scene;x=ease((p-.18)/.27)*32;y=0;scale=1-.03*ease((p-.18)/.27)}
     } else {
-      if(direction==='welcome'){ring=ease(p/.38);scene=ease((p-.12)/.34);bikeOpacity=ease((p-.19)/.35);hello=ease((p-.20)/.16)*(1-ease((p-.68)/.16));hud=ease((p-.66)/.22);halo=.62*ease((p-.24)/.28)*(1-.55*ease((p-.74)/.2));x=0;y=(1-bikeOpacity)*13;scale=.98+.02*bikeOpacity}
-      else {hud=1-ease(p/.18);hello=ease((p-.08)/.10)*(1-ease((p-.74)/.17));bikeOpacity=1-ease((p-.40)/.28);scene=1-ease((p-.53)/.30);ring=1-ease((p-.45)/.45);halo=.45*(1-ease((p-.34)/.36));x=0;y=-ease((p-.40)/.28)*10;scale=1-.03*ease((p-.40)/.28)}
+      if(direction==='welcome'){ring=ease(p/.30)*(1-ease((p-.58)/.18));card=ease((p-.08)/.20)*(1-ease((p-.48)/.18));scene=ease((p-.50)/.24);bikeOpacity=ease((p-.55)/.25);hello=ease((p-.16)/.12)*(1-ease((p-.57)/.12));hud=ease((p-.70)/.20);halo=.62*ease((p-.24)/.28)*(1-.55*ease((p-.74)/.2));x=0;y=(1-bikeOpacity)*13;scale=.98+.02*bikeOpacity}
+      else {hud=1-ease(p/.16);hello=ease((p-.12)/.10)*(1-ease((p-.78)/.14));bikeOpacity=1-ease((p-.18)/.26);scene=1-ease((p-.20)/.28);card=ease((p-.24)/.20)*(1-ease((p-.78)/.20));ring=ease((p-.15)/.28)*(1-ease((p-.76)/.20));halo=.45*(1-ease((p-.34)/.36));x=0;y=-ease((p-.18)/.26)*10;scale=1-.03*ease((p-.18)/.26)}
     }
-    for(const [key,val] of Object.entries({scene,bike:bikeOpacity,hello,hud,ring,halo}))root.style.setProperty('--'+key,String(clamp(val)));
+    for(const [key,val] of Object.entries({scene,bike:bikeOpacity,hello,hud,ring,halo,card}))root.style.setProperty('--'+key,String(clamp(val)));
     root.style.setProperty('--ring-scale',String(.72+.28*clamp(ring)));root.style.setProperty('--reveal-size',String(style==='ignition'?clamp(ring)*80:80)+'%');root.style.setProperty('--snow',String(.35*clamp(scene)));root.style.setProperty('--hello-y',String((1-clamp(hello))*12)+'px');
     root.style.setProperty('--bike-x',x.toFixed(1)+'px');root.style.setProperty('--bike-y',y.toFixed(1)+'px');root.style.setProperty('--bike-scale',String(scale));
     const advance=Math.min(8,Math.floor(p*9));if(advance!==frameIndex){frameIndex=advance;bike.src=frameBase+String(frameIndex+1).padStart(2,'0')+'.png';frameText.textContent='FRAME '+String(frameIndex+1).padStart(2,'0')+' / 09'}
-    phaseText.textContent=direction==='welcome'?(p<.55?'Theme artwork appears':'HUD settles in'):(p<.45?'HUD fades away':'Screen returns to standby');
+    phaseText.textContent=direction==='welcome'?(p<.42?'Theme welcome artwork appears':p<.72?'Riding scene appears':'HUD settles in'):(p<.40?'HUD fades away':p<.78?'Theme farewell artwork appears':'Screen returns to standby');
     if(p<1){raf=requestAnimationFrame(tick)}else{raf=0;settled(direction==='welcome'?'hello':'bye')}
   }
   variants.forEach(button=>button.addEventListener('click',()=>selectStyle(button.dataset.variant)));
@@ -109,6 +114,7 @@
   [nameInput,daypart].forEach(input=>input.addEventListener('input',()=>{if(direction==='idle')settled()}));
   document.getElementById('scene').addEventListener('error',()=>{status.textContent='Theme scene artwork could not be loaded.'});
   bike.addEventListener('error',()=>{status.textContent='Theme frame artwork could not be loaded.'});
+  themeCard.addEventListener('error',()=>{status.textContent='Theme welcome/farewell artwork could not be loaded.'});
   localClock();setInterval(localClock,30000);
   settled();
 })();
