@@ -30,10 +30,10 @@
 <main class="shell">
   <div class="top"><div class="eyebrow">MotoBuddy · Welcome sequence</div><a class="nav" href="../../theme-gallery.html">← Theme gallery</a></div>
   <h1>A personal hello, built into the ride</h1>
-  <p class="lede">Three ways to reveal the theme's own welcome artwork, greet you by name, and close with its matching farewell illustration.</p>
+  <p class="lede">One transition style. The theme's own welcome and farewell artwork opens from the center, greets you by name, and closes back to a point.</p>
   <div class="layout">
     <section class="preview" aria-label="Circular display animation preview">
-      <div class="preview-head"><strong id="variantTitle">Warm arrival</strong><span>480 × 480 · circular display</span></div>
+      <div class="preview-head"><strong id="variantTitle">Ignition iris</strong><span>480 × 480 · circular display</span></div>
       <div class="circle-wrap"><div class="device" id="device" role="img" aria-label="Circular MotoBuddy screen showing a themed greeting and dashboard">
         <img class="scene" id="scene" src="../../assets/theme-candidates/miyazaki-winter-v1/attempt_02/landscapes/snow.png" alt="" aria-hidden="true">
         <div class="veil" aria-hidden="true"></div><div class="snow" aria-hidden="true"></div><div class="ignition" aria-hidden="true"></div>
@@ -47,12 +47,8 @@
       <div class="concept-tag"><span id="phaseText" aria-live="polite">Settled display · sample telemetry</span><span id="frameText">FRAME 01 / 09</span></div>
     </section>
     <section class="controls" aria-label="Animation choices">
-      <div><h2>Choose an animation</h2><p>All three styles use the theme's own welcome and farewell illustrations, then transition to or from the animated riding screen.</p></div>
-      <div><span class="field-label">Animation style</span><div class="variants" role="group" aria-label="Animation style">
-        <button class="variant" type="button" data-variant="warm" aria-pressed="true">Warm arrival<small>Landscape, rider, then HUD</small></button>
-        <button class="variant" type="button" data-variant="ignition" aria-pressed="false">Ignition halo<small>Light ring and headlamp glow</small></button>
-        <button class="variant" type="button" data-variant="iris" aria-pressed="false">Ignition iris<small>Theme art opens from a point</small></button>
-      </div></div>
+      <div><h2>Ignition iris</h2><p>The selected theme's own artwork opens from a point on startup and closes back to a point when leaving.</p></div>
+      <p class="note">Selecting a different theme in the gallery also starts its welcome sequence in this preview.</p>
       <label class="field"><span class="field-label">Welcome screen hold</span><select id="helloHold"><option value="0">Off · skip welcome art</option><option value="1000">1 second</option><option value="2000" selected>2 seconds</option><option value="3000">3 seconds</option><option value="5000">5 seconds</option></select></label>
       <div class="form-row">
         <label class="field"><span class="field-label">Name</span><input id="name" type="text" value="Paxus" maxlength="24" autocomplete="given-name"></label>
@@ -78,8 +74,6 @@
   const phaseText = document.getElementById('phaseText');
   const frameText = document.getElementById('frameText');
   const status = document.getElementById('status');
-  const title = document.getElementById('variantTitle');
-  const variants = [...document.querySelectorAll('[data-variant]')];
   const messages = {
     morning:{hello:'Good morning, {name}.', bye:'Have a great day, {name}.'},
     afternoon:{hello:'Good afternoon, {name}.', bye:'Ride safely, {name}.'},
@@ -87,14 +81,13 @@
     night:{hello:'Good night, {name}.', bye:'Ride safely tonight, {name}.'}
   };
   const frameBase='../../assets/theme-candidates/miyazaki-winter-v1/attempt_02/winter/frames/frame_';
-  let style='warm', raf=0, started=0, duration=5000, direction='idle', frameIndex=0, screenOn=true;
+  let style='iris', raf=0, started=0, duration=5000, direction='idle', frameIndex=0, screenOn=true;
   const clamp=x=>Math.max(0,Math.min(1,x));
   const ease=x=>{x=clamp(x);return x*x*(3-2*x)};
   function localClock(){clock.textContent=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date())}
   function period(){if(daypart.value!=='auto')return daypart.value;const h=new Date().getHours();return h<12?'morning':h<17?'afternoon':h<22?'evening':'night'}
   function phrase(kind){const safeName=nameInput.value.trim()||'rider';return messages[period()][kind].replace('{name}',safeName)}
   function settled(kind='hello'){const on=kind==='hello';screenOn=on;direction='idle';root.style.setProperty('--scene',on?'1':'0');root.style.setProperty('--bike',on?'1':'0');root.style.setProperty('--hello','0');root.style.setProperty('--hud',on?'1':'0');root.style.setProperty('--ring','0');root.style.setProperty('--ring-scale','1');root.style.setProperty('--reveal-size','80%');root.style.setProperty('--card-reveal','80%');root.style.setProperty('--snow',on?'.35':'0');root.style.setProperty('--hello-y','0px');root.style.setProperty('--halo','0');root.style.setProperty('--bike-x','0px');root.style.setProperty('--bike-y','0px');root.style.setProperty('--bike-scale','1');root.style.setProperty('--card','0');greetText.textContent=phrase(kind);overline.textContent=on?'Miyazaki Winter':'Until next ride';phaseText.textContent=on?'Settled display · sample telemetry':'Standby · display off';status.textContent=on?'Ready · The display is settled. Start either transition to preview it.':'Farewell finished · The screen is in standby.';bike.src=frameBase+'01.png';frameIndex=0;frameText.textContent='FRAME 01 / 09'}
-  function selectStyle(value){style=value;variants.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.variant===style)));title.textContent=style==='warm'?'Warm arrival':style==='ignition'?'Ignition halo':'Ignition iris';if(direction==='idle')settled()}
   function start(mode){cancelAnimationFrame(raf);if(mode==='farewell'&&!screenOn){root.style.setProperty('--scene','1');root.style.setProperty('--bike','1');root.style.setProperty('--hud','1');root.style.setProperty('--snow','.35')}if(mode==='welcome'){for(const [key,value] of Object.entries({scene:0,bike:0,hello:0,hud:0,ring:0,halo:0,card:0,snow:0}))root.style.setProperty('--'+key,String(value))}themeCard.src=mode==='welcome'?'../../assets/theme-candidates/miyazaki-winter-v1/attempt_02/intro/welcome.png':'../../assets/theme-candidates/miyazaki-winter-v1/attempt_02/outro/farewell.png';direction=mode;started=performance.now();greetText.textContent=phrase(mode==='welcome'?'hello':'bye');overline.textContent=mode==='welcome'?'Miyazaki Winter':'Until next ride';status.textContent=mode==='welcome'?'Welcome sequence playing':'Farewell sequence playing';raf=requestAnimationFrame(tick)}
   function tick(now){const elapsed=now-started,holdMs=direction==='welcome'?Number(helloHold.value):0,raw=elapsed/duration;const p=clamp(raw<=.48?raw:Math.max(.48,(elapsed-holdMs)/duration));const skipHello=direction==='welcome'&&holdMs===0;let scene,bikeOpacity,hello,hud,ring,halo,card,x,y,scale;
     if(style==='warm'){
@@ -116,7 +109,6 @@
     phaseText.textContent=direction==='welcome'?(p<.42?'Theme welcome artwork appears':p<.72?'Riding scene appears':'HUD settles in'):(p<.40?'HUD fades away':p<.78?'Theme farewell artwork appears':'Screen returns to standby');
     if(p<1){raf=requestAnimationFrame(tick)}else{raf=0;settled(direction==='welcome'?'hello':'bye')}
   }
-  variants.forEach(button=>button.addEventListener('click',()=>selectStyle(button.dataset.variant)));
   document.getElementById('welcome').addEventListener('click',()=>start('welcome'));
   document.getElementById('farewell').addEventListener('click',()=>start('farewell'));
   [nameInput,daypart].forEach(input=>input.addEventListener('input',()=>{if(direction==='idle')settled()}));
@@ -125,6 +117,8 @@
   themeCard.addEventListener('error',()=>{status.textContent='Theme welcome/farewell artwork could not be loaded.'});
   localClock();setInterval(localClock,30000);
   settled();
+  const params=new URLSearchParams(location.search);
+  if(params.get('themeChanged')==='1'&&params.get('theme')==='miyazaki-winter-v1'){status.textContent='Theme selected · welcome sequence playing';start('welcome')}
 })();
 </script>
 </body>

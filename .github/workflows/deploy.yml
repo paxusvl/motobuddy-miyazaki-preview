@@ -44,6 +44,7 @@ jobs:
           grep -q 'Static demo' _site/theme-gallery.html
           grep -q 'Original V26' _site/theme-gallery.html
           grep -q 'Miyazaki Winter' _site/theme-gallery.html
+          grep -q 'themeChanged=1' _site/theme-gallery.html
           test -s _site/previews/studio-settings/index.html
           grep -q 'Demo · no board connected' _site/previews/studio-settings/index.html
           grep -q 'Theme gallery' _site/previews/studio-settings/index.html
@@ -53,6 +54,10 @@ jobs:
           grep -q 'Good morning' _site/previews/startup-sequence/index.html
           grep -q 'Play welcome' _site/previews/startup-sequence/index.html
           grep -q 'Play farewell' _site/previews/startup-sequence/index.html
+          grep -q 'One transition style' _site/previews/startup-sequence/index.html
+          grep -q 'themeChanged' _site/previews/startup-sequence/index.html
+          ! grep -q 'Warm arrival' _site/previews/startup-sequence/index.html
+          ! grep -q 'Ignition halo' _site/previews/startup-sequence/index.html
           grep -q 'intro/welcome.png' _site/previews/startup-sequence/index.html
           grep -q 'outro/farewell.png' _site/previews/startup-sequence/index.html
           test -s _site/assets/theme-candidates/miyazaki-winter-v1/attempt_02/intro/welcome.png

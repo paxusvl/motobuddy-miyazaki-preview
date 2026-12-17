@@ -13,6 +13,7 @@
     .top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}.link{display:inline-flex;color:var(--gold);text-decoration:none;border:1px solid var(--line);border-radius:11px;padding:10px 14px}
     .notice{border:1px solid #735b36;background:#2c241a;color:#ead6b2;border-radius:14px;padding:15px 17px;margin:28px 0 22px;font-size:14px}
     .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}.card{display:grid;grid-template-columns:156px 1fr;align-items:center;gap:20px;min-height:194px;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
+    .card-link{display:block;color:inherit;text-decoration:none;border-radius:20px}.card-link:hover .card{border-color:var(--gold)}.card-link:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
     .card.active{border-color:var(--gold);box-shadow:0 0 0 1px #e5bf7d44}.thumb{width:156px;height:156px;border-radius:50%;object-fit:cover;border:4px solid #49545b;background:#141a1e}
     .name{font-size:21px;font-weight:750}.meta{color:var(--muted);margin-top:5px;font-size:14px}.badge{display:inline-flex;margin-top:12px;padding:4px 10px;border-radius:99px;background:var(--gold);color:#201b13;font-size:11px;font-weight:850;letter-spacing:.6px}
     .footer{color:var(--muted);font-size:13px;margin-top:22px}.footer a{color:var(--gold)}
@@ -26,7 +27,7 @@
   <div class="notice"><strong>Static demo.</strong> GitHub Pages cannot read a device SD card. The cards below illustrate the Studio layout. On the device, the list is loaded from the local <code>/api/themes</code> endpoint and reflects the actual card contents.</div>
   <section class="grid" aria-label="Theme examples">
     <article class="card active"><img class="thumb" src="theme-gallery-assets/01-pixel-art-v26.png" alt="Original V26 circular preview"><div><div class="name">Original V26</div><div class="meta">Built-in default</div><span class="badge">ACTIVE · DEMO</span></div></article>
-    <article class="card"><img class="thumb" src="theme-gallery-assets/06-miyazaki.png" alt="Miyazaki Winter circular preview"><div><div class="name">Miyazaki Winter</div><div class="meta">Example SD-card package</div></div></article>
+    <a class="card-link" href="previews/startup-sequence/?theme=miyazaki-winter-v1&amp;themeChanged=1" aria-label="Select Miyazaki Winter and preview its welcome animation"><article class="card"><img class="thumb" src="theme-gallery-assets/06-miyazaki.png" alt=""><div><div class="name">Miyazaki Winter</div><div class="meta">Example SD-card package</div><span class="badge">SELECT · PREVIEW WELCOME</span></div></article></a>
   </section>
-  <p class="footer">Theme switching in firmware is not enabled yet. It requires trusted stationary-state detection and a transactional activation flow. <a href="previews/studio-settings/">Open the interactive Studio settings preview</a> · <a href="previews/startup-sequence/">Explore welcome and farewell animations</a>.</p>
+  <p class="footer">This static demo navigates to the selected theme preview and plays its welcome sequence. Device theme switching still requires trusted stationary-state detection and a transactional activation flow. <a href="previews/studio-settings/">Open the interactive Studio settings preview</a> · <a href="previews/startup-sequence/">Explore the welcome and farewell preview</a>.</p>
 </main></body></html>
