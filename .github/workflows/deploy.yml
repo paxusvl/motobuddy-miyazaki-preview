@@ -35,6 +35,11 @@ jobs:
           test -s _site/theme-gallery.html
           mkdir -p _site/previews
           cp -a previews/. _site/previews/
+          cp previews/theme-gallery.html _site/theme-gallery.html
+          test -s _site/theme-gallery.html
+          grep -q 'Static demo' _site/theme-gallery.html
+          grep -q 'Original V26' _site/theme-gallery.html
+          grep -q 'Miyazaki Winter' _site/theme-gallery.html
           test -s _site/previews/studio-settings/index.html
           grep -q 'Demo · no board connected' _site/previews/studio-settings/index.html
           grep -q 'Theme gallery' _site/previews/studio-settings/index.html
@@ -51,6 +56,7 @@ jobs:
               "fade.addColorStop(0,0);fade.addColorStop(1,1);": "fade.addColorStop(0,'rgba(255,255,255,0)');fade.addColorStop(1,'rgba(255,255,255,1)');",
               "let selected=0,running=true,lastStep=0": "let selected=0,running=false,lastStep=0",
               '<button id="play" class="btn primary">Ⅱ Пауза</button>': '<button id="play" class="btn primary">▶ Запустить анимацию</button>',
+              "Галерея всех тем →": "Theme gallery →",
               "function setDrive(mode){cruise=mode==='cruise';if(mode==='start'){accel=.48}": "function setDrive(mode){cruise=mode==='cruise';if(mode==='start'){accel=.48;running=true;ui.play.textContent='Ⅱ Пауза'}"
           }
           for old, new in replacements.items():
