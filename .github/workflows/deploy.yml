@@ -45,6 +45,11 @@ jobs:
           grep -q 'Theme gallery' _site/previews/studio-settings/index.html
           grep -q 'Original V26' _site/previews/studio-settings/index.html
           grep -q 'Miyazaki Winter' _site/previews/studio-settings/index.html
+          test -s _site/previews/startup-sequence/index.html
+          grep -q 'Good morning' _site/previews/startup-sequence/index.html
+          grep -q 'Play welcome' _site/previews/startup-sequence/index.html
+          grep -q 'Play farewell' _site/previews/startup-sequence/index.html
+          grep -q 'power reserve' _site/previews/startup-sequence/index.html
           test "$(find _site/assets/theme-candidates/miyazaki-winter-v1/attempt_02/winter/frames -type f -name 'frame_*.png' | wc -l)" -eq 9
           test "$(find _site/assets/theme-candidates/miyazaki-winter-v1/attempt_02/landscapes -type f -name '*.png' | wc -l)" -eq 13
           test "$(find _site/theme-gallery-assets -maxdepth 1 -type f -name '*.png' | wc -l)" -eq 9
