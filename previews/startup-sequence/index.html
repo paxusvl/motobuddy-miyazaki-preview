@@ -90,10 +90,10 @@
   function start(mode){cancelAnimationFrame(raf);direction=mode;started=performance.now();greetText.textContent=phrase(mode==='welcome'?'hello':'bye');overline.textContent=mode==='welcome'?'Miyazaki Winter':'Until next ride';status.textContent=mode==='welcome'?'Welcome sequence playing':'Farewell sequence playing';raf=requestAnimationFrame(tick)}
   function tick(now){const p=clamp((now-started)/duration);let scene,bikeOpacity,hello,hud,ring,halo,x,y,scale;
     if(style==='warm'){
-      if(direction==='welcome'){scene=ease(p/.16);bikeOpacity=ease((p-.11)/.34);hello=ease((p-.27)/.18)*(1-ease((p-.72)/.18));hud=ease((p-.59)/.27);ring=0;halo=.12*scene;x=(1-bikeOpacity)*-26;y=(1-bikeOpacity)*7;scale=.97+.03*bikeOpacity}
+      if(direction==='welcome'){scene=ease(p/.16);bikeOpacity=ease((p-.11)/.34);hello=ease((p-.15)/.16)*(1-ease((p-.64)/.16));hud=ease((p-.59)/.27);ring=0;halo=.12*scene;x=(1-bikeOpacity)*-26;y=(1-bikeOpacity)*7;scale=.97+.03*bikeOpacity}
       else {hud=1-ease(p/.22);hello=ease((p-.10)/.12)*(1-ease((p-.76)/.19));bikeOpacity=1-ease((p-.30)/.28);scene=1-ease((p-.58)/.30);ring=0;halo=.12*scene;x=ease((p-.30)/.28)*32;y=0;scale=1-.03*ease((p-.30)/.28)}
     } else {
-      if(direction==='welcome'){ring=ease(p/.38);scene=ease((p-.12)/.34);bikeOpacity=ease((p-.19)/.35);hello=ease((p-.34)/.16)*(1-ease((p-.76)/.18));hud=ease((p-.66)/.22);halo=.62*ease((p-.24)/.28)*(1-.55*ease((p-.74)/.2));x=0;y=(1-bikeOpacity)*13;scale=.98+.02*bikeOpacity}
+      if(direction==='welcome'){ring=ease(p/.38);scene=ease((p-.12)/.34);bikeOpacity=ease((p-.19)/.35);hello=ease((p-.20)/.16)*(1-ease((p-.68)/.16));hud=ease((p-.66)/.22);halo=.62*ease((p-.24)/.28)*(1-.55*ease((p-.74)/.2));x=0;y=(1-bikeOpacity)*13;scale=.98+.02*bikeOpacity}
       else {hud=1-ease(p/.18);hello=ease((p-.08)/.10)*(1-ease((p-.74)/.17));bikeOpacity=1-ease((p-.40)/.28);scene=1-ease((p-.53)/.30);ring=1-ease((p-.45)/.45);halo=.45*(1-ease((p-.34)/.36));x=0;y=-ease((p-.40)/.28)*10;scale=1-.03*ease((p-.40)/.28)}
     }
     for(const [key,val] of Object.entries({scene,bike:bikeOpacity,hello,hud,ring,halo}))root.style.setProperty('--'+key,String(clamp(val)));
