@@ -23,7 +23,7 @@
     @media(max-width:420px){.preview{padding:14px}.controls{padding:18px}.preview-head span{font-size:10px}.form-row{grid-template-columns:1fr}.variants{grid-template-columns:1fr 1fr}.variant{padding:8px;font-size:12px}}
   </style>
   <style>
-    .device{--card:0}.card-backdrop{position:absolute;inset:0;background:#101719;opacity:var(--card);z-index:2}.theme-card{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:var(--card);z-index:3;filter:drop-shadow(0 3px 12px #0008)}.ignition,.headlight{z-index:4}.greeting .small{opacity:calc(1 - var(--card))}
+    .device{--card:0;--card-reveal:80%}.card-backdrop{position:absolute;inset:0;background:#101719;opacity:var(--card);z-index:2;clip-path:circle(var(--card-reveal) at 50% 50%)}.theme-card{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:var(--card);z-index:3;filter:drop-shadow(0 3px 12px #0008);clip-path:circle(var(--card-reveal) at 50% 50%)}.ignition,.headlight{z-index:4}.greeting .small{opacity:calc(1 - var(--card))}
   </style>
 </head>
 <body>
@@ -47,11 +47,13 @@
       <div class="concept-tag"><span id="phaseText" aria-live="polite">Settled display · sample telemetry</span><span id="frameText">FRAME 01 / 09</span></div>
     </section>
     <section class="controls" aria-label="Animation choices">
-      <div><h2>Choose an animation</h2><p>Both versions use the theme's own welcome and farewell illustrations, then transition to or from the animated riding screen.</p></div>
+      <div><h2>Choose an animation</h2><p>All three styles use the theme's own welcome and farewell illustrations, then transition to or from the animated riding screen.</p></div>
       <div><span class="field-label">Animation style</span><div class="variants" role="group" aria-label="Animation style">
         <button class="variant" type="button" data-variant="warm" aria-pressed="true">Warm arrival<small>Landscape, rider, then HUD</small></button>
         <button class="variant" type="button" data-variant="ignition" aria-pressed="false">Ignition halo<small>Light ring and headlamp glow</small></button>
+        <button class="variant" type="button" data-variant="iris" aria-pressed="false">Ignition iris<small>Theme art opens from a point</small></button>
       </div></div>
+      <label class="field"><span class="field-label">Welcome screen hold</span><select id="helloHold"><option value="0">Off · skip welcome art</option><option value="1000">1 second</option><option value="2000" selected>2 seconds</option><option value="3000">3 seconds</option><option value="5000">5 seconds</option></select></label>
       <div class="form-row">
         <label class="field"><span class="field-label">Name</span><input id="name" type="text" value="Paxus" maxlength="24" autocomplete="given-name"></label>
         <label class="field"><span class="field-label">Time of day</span><select id="daypart"><option value="auto">Use local time</option><option value="morning">Morning</option><option value="afternoon">Afternoon</option><option value="evening">Evening</option><option value="night">Night</option></select></label>
@@ -70,6 +72,7 @@
   const clock = document.getElementById('clock');
   const nameInput = document.getElementById('name');
   const daypart = document.getElementById('daypart');
+  const helloHold = document.getElementById('helloHold');
   const greetText = document.getElementById('greetText');
   const overline = document.getElementById('greetOverline');
   const phaseText = document.getElementById('phaseText');
@@ -90,19 +93,24 @@
   function localClock(){clock.textContent=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date())}
   function period(){if(daypart.value!=='auto')return daypart.value;const h=new Date().getHours();return h<12?'morning':h<17?'afternoon':h<22?'evening':'night'}
   function phrase(kind){const safeName=nameInput.value.trim()||'rider';return messages[period()][kind].replace('{name}',safeName)}
-  function settled(kind='hello'){const on=kind==='hello';screenOn=on;direction='idle';root.style.setProperty('--scene',on?'1':'0');root.style.setProperty('--bike',on?'1':'0');root.style.setProperty('--hello','0');root.style.setProperty('--hud',on?'1':'0');root.style.setProperty('--ring','0');root.style.setProperty('--ring-scale','1');root.style.setProperty('--reveal-size','80%');root.style.setProperty('--snow',on?'.35':'0');root.style.setProperty('--hello-y','0px');root.style.setProperty('--halo','0');root.style.setProperty('--bike-x','0px');root.style.setProperty('--bike-y','0px');root.style.setProperty('--bike-scale','1');root.style.setProperty('--card','0');greetText.textContent=phrase(kind);overline.textContent=on?'Miyazaki Winter':'Until next ride';phaseText.textContent=on?'Settled display · sample telemetry':'Standby · display off';status.textContent=on?'Ready · The display is settled. Start either transition to preview it.':'Farewell finished · The screen is in standby.';bike.src=frameBase+'01.png';frameIndex=0;frameText.textContent='FRAME 01 / 09'}
-  function selectStyle(value){style=value;variants.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.variant===style)));title.textContent=style==='warm'?'Warm arrival':'Ignition halo';if(direction==='idle')settled()}
+  function settled(kind='hello'){const on=kind==='hello';screenOn=on;direction='idle';root.style.setProperty('--scene',on?'1':'0');root.style.setProperty('--bike',on?'1':'0');root.style.setProperty('--hello','0');root.style.setProperty('--hud',on?'1':'0');root.style.setProperty('--ring','0');root.style.setProperty('--ring-scale','1');root.style.setProperty('--reveal-size','80%');root.style.setProperty('--card-reveal','80%');root.style.setProperty('--snow',on?'.35':'0');root.style.setProperty('--hello-y','0px');root.style.setProperty('--halo','0');root.style.setProperty('--bike-x','0px');root.style.setProperty('--bike-y','0px');root.style.setProperty('--bike-scale','1');root.style.setProperty('--card','0');greetText.textContent=phrase(kind);overline.textContent=on?'Miyazaki Winter':'Until next ride';phaseText.textContent=on?'Settled display · sample telemetry':'Standby · display off';status.textContent=on?'Ready · The display is settled. Start either transition to preview it.':'Farewell finished · The screen is in standby.';bike.src=frameBase+'01.png';frameIndex=0;frameText.textContent='FRAME 01 / 09'}
+  function selectStyle(value){style=value;variants.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.variant===style)));title.textContent=style==='warm'?'Warm arrival':style==='ignition'?'Ignition halo':'Ignition iris';if(direction==='idle')settled()}
   function start(mode){cancelAnimationFrame(raf);if(mode==='farewell'&&!screenOn){root.style.setProperty('--scene','1');root.style.setProperty('--bike','1');root.style.setProperty('--hud','1');root.style.setProperty('--snow','.35')}if(mode==='welcome'){for(const [key,value] of Object.entries({scene:0,bike:0,hello:0,hud:0,ring:0,halo:0,card:0,snow:0}))root.style.setProperty('--'+key,String(value))}themeCard.src=mode==='welcome'?'../../assets/theme-candidates/miyazaki-winter-v1/attempt_02/intro/welcome.png':'../../assets/theme-candidates/miyazaki-winter-v1/attempt_02/outro/farewell.png';direction=mode;started=performance.now();greetText.textContent=phrase(mode==='welcome'?'hello':'bye');overline.textContent=mode==='welcome'?'Miyazaki Winter':'Until next ride';status.textContent=mode==='welcome'?'Welcome sequence playing':'Farewell sequence playing';raf=requestAnimationFrame(tick)}
-  function tick(now){const p=clamp((now-started)/duration);let scene,bikeOpacity,hello,hud,ring,halo,card,x,y,scale;
+  function tick(now){const elapsed=now-started,holdMs=direction==='welcome'?Number(helloHold.value):0,raw=elapsed/duration;const p=clamp(raw<=.48?raw:Math.max(.48,(elapsed-holdMs)/duration));const skipHello=direction==='welcome'&&holdMs===0;let scene,bikeOpacity,hello,hud,ring,halo,card,x,y,scale;
     if(style==='warm'){
-      if(direction==='welcome'){card=ease(p/.16)*(1-ease((p-.39)/.18));hello=ease((p-.07)/.12)*(1-ease((p-.48)/.12));scene=ease((p-.43)/.20);bikeOpacity=ease((p-.50)/.25);hud=ease((p-.68)/.22);ring=0;halo=.12*scene;x=(1-bikeOpacity)*-26;y=(1-bikeOpacity)*7;scale=.97+.03*bikeOpacity}
+      if(direction==='welcome'){scene=ease(p/.26);bikeOpacity=ease((p-.18)/.24);card=ease(p/.10)*(1-ease((p-.58)/.16));hello=ease((p-.06)/.12)*(1-ease((p-.62)/.12));hud=ease((p-.68)/.22);ring=0;halo=.12*scene;x=(1-bikeOpacity)*-26;y=(1-bikeOpacity)*7;scale=.97+.03*bikeOpacity}
       else {card=ease(p/.20)*(1-ease((p-.75)/.22));hud=1-ease(p/.18);hello=ease((p-.14)/.12)*(1-ease((p-.79)/.15));bikeOpacity=1-ease((p-.18)/.27);scene=1-ease((p-.25)/.29);ring=0;halo=.12*scene;x=ease((p-.18)/.27)*32;y=0;scale=1-.03*ease((p-.18)/.27)}
     } else {
-      if(direction==='welcome'){ring=ease(p/.30)*(1-ease((p-.58)/.18));card=ease((p-.08)/.20)*(1-ease((p-.48)/.18));scene=ease((p-.50)/.24);bikeOpacity=ease((p-.55)/.25);hello=ease((p-.16)/.12)*(1-ease((p-.57)/.12));hud=ease((p-.70)/.20);halo=.62*ease((p-.24)/.28)*(1-.55*ease((p-.74)/.2));x=0;y=(1-bikeOpacity)*13;scale=.98+.02*bikeOpacity}
+      if(direction==='welcome'){ring=ease(p/.30)*(1-ease((p-.58)/.18));card=ease((p-.08)/.20)*(1-ease((p-.48)/.18));scene=ease(p/.28);bikeOpacity=ease((p-.20)/.25);hello=ease((p-.16)/.12)*(1-ease((p-.57)/.12));hud=ease((p-.70)/.20);halo=.62*ease((p-.24)/.28)*(1-.55*ease((p-.74)/.2));x=0;y=(1-bikeOpacity)*13;scale=.98+.02*bikeOpacity}
       else {hud=1-ease(p/.16);hello=ease((p-.12)/.10)*(1-ease((p-.78)/.14));bikeOpacity=1-ease((p-.18)/.26);scene=1-ease((p-.20)/.28);card=ease((p-.24)/.20)*(1-ease((p-.78)/.20));ring=ease((p-.15)/.28)*(1-ease((p-.76)/.20));halo=.45*(1-ease((p-.34)/.36));x=0;y=-ease((p-.18)/.26)*10;scale=1-.03*ease((p-.18)/.26)}
     }
+    if(style==='iris'){
+      if(direction==='welcome'){scene=ease(p/.22);bikeOpacity=ease((p-.16)/.22);card=ease((p-.03)/.16)*(1-ease((p-.55)/.18));hello=ease((p-.12)/.12)*(1-ease((p-.61)/.12));hud=ease((p-.68)/.20);ring=ease(p/.28)*(1-ease((p-.60)/.18));halo=.55*ease((p-.20)/.3)*(1-.5*ease((p-.74)/.18));x=0;y=(1-bikeOpacity)*10;scale=.98+.02*bikeOpacity}
+      else {hud=1-ease(p/.15);hello=ease((p-.12)/.10)*(1-ease((p-.78)/.14));bikeOpacity=1-ease((p-.18)/.25);scene=1-ease((p-.20)/.3);card=ease((p-.18)/.16)*(1-ease((p-.75)/.20));ring=ease((p-.12)/.25)*(1-ease((p-.78)/.20));halo=.5*(1-ease((p-.34)/.36));x=0;y=-ease((p-.18)/.25)*10;scale=1-.03*ease((p-.18)/.25)}
+    }
+    if(skipHello){card=0;hello=0}
     for(const [key,val] of Object.entries({scene,bike:bikeOpacity,hello,hud,ring,halo,card}))root.style.setProperty('--'+key,String(clamp(val)));
-    root.style.setProperty('--ring-scale',String(.72+.28*clamp(ring)));root.style.setProperty('--reveal-size',String(style==='ignition'?clamp(ring)*80:80)+'%');root.style.setProperty('--snow',String(.35*clamp(scene)));root.style.setProperty('--hello-y',String((1-clamp(hello))*12)+'px');
+    root.style.setProperty('--ring-scale',String(.72+.28*clamp(ring)));root.style.setProperty('--reveal-size',String(style!=='warm'?clamp(ring)*80:80)+'%');root.style.setProperty('--card-reveal',String(style==='iris'?Math.max(1,clamp(card)*120):80)+'%');root.style.setProperty('--snow',String(.35*clamp(scene)));root.style.setProperty('--hello-y',String((1-clamp(hello))*12)+'px');
     root.style.setProperty('--bike-x',x.toFixed(1)+'px');root.style.setProperty('--bike-y',y.toFixed(1)+'px');root.style.setProperty('--bike-scale',String(scale));
     const advance=Math.min(8,Math.floor(p*9));if(advance!==frameIndex){frameIndex=advance;bike.src=frameBase+String(frameIndex+1).padStart(2,'0')+'.png';frameText.textContent='FRAME '+String(frameIndex+1).padStart(2,'0')+' / 09'}
     phaseText.textContent=direction==='welcome'?(p<.42?'Theme welcome artwork appears':p<.72?'Riding scene appears':'HUD settles in'):(p<.40?'HUD fades away':p<.78?'Theme farewell artwork appears':'Screen returns to standby');
